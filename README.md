@@ -17,6 +17,7 @@ Files linked by hand (not by `install.sh`, which also runs in devcontainers):
 | `vscode/settings.json` | `~/.var/app/com.visualstudio.code/config/Code/User/` (Flatpak VS Code) |
 | `bin/code`, `bin/podman-flatpak-host` | `~/.local/bin/` |
 | `bin/gsettings` (→ `/usr/bin/gsettings`) | `~/.local/bin/` (Homebrew's glib `gsettings` has no dconf backend and silently writes to memory) |
+| `bin/brewfile-restore` | not linked; run `~/.dotfiles/bin/brewfile-restore` to reinstall everything in the `Brewfile` (formulae, casks, system Flatpaks, then VS Code extensions) |
 | `Brewfile` | `~/Brewfile` (`brew bundle`) |
 
 ```console

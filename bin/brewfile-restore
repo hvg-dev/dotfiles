@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Reinstall everything listed in the dotfiles Brewfile: Homebrew formulae and
+# casks, system Flatpak apps and VS Code extensions.
+#
+# Usage: brewfile-restore [Brewfile]     (default: ~/.dotfiles/Brewfile)
+#
+# Safe to rerun: what is installed and current is skipped, what is outdated is
+# upgraded (brew bundle's default). It never removes anything that is missing
+# from the Brewfile.
+#
+# The Brewfile is split by entry type and installed in three passes, because
+# `brew bundle` works in file order and there the vscode lines come before the
+# flatpak lines: on a fresh machine the extensions would fail, since VS Code
+# itself (a Flatpak) is not installed yet.
+set -euo pipefail
+
+BREWFILE="${1:-$HOME/.dotfiles/Brewfile}"
+BREW=/home/linuxbrew/.linuxbrew/bin/brew
+
+# Print a step header so the three passes are easy to tell apart.
+step() { printf '\n==> %s\n' "$*"; }
+
+[ -r "$BREWFILE" ] || { echo "Brewfile not found: $BREWFILE" >&2; exit 1; }
+
+# Homebrew itself comes with the workstation image; this script does not
+# install it (that needs the official installer, run once by hand).
+[ -x "$BREW" ] || {
+  echo "Homebrew is missing; install it first: https://brew.sh" >&2
+  exit 1
+}
+eval "$("$BREW" shellenv)"
+
+# Run brew bundle on the Brewfile lines that match a regex; the lines go in on
+# stdin (--file=-), so no temporary files are needed. Comment lines are kept
+# out on purpose: brew bundle only needs the entries.
+bundle_part() {
+  local label=$1 regex=$2 lines
+  lines=$(grep -E "$regex" "$BREWFILE" || true)
+  if [ -z "$lines" ]; then
+    echo "($label: nothing in the Brewfile)"
+    return 0
+  fi
+  printf '%s\n' "$lines" | brew bundle install --file=-
+}
+
+# 1. Taps, formulae and casks (CLI tools, fonts, claude-code).
+step "Homebrew taps, formulae and casks"
+bundle_part "brew" '^[[:space:]]*(tap|brew|cask)[[:space:]]'
+
+# 2. Flatpak apps. brew bundle installs them system-wide (flatpak install
+#    --system), the same scope as the image's own flatpaks, so polkit asks for
+#    authentication (password or YubiKey touch). The flathub remote has to be
+#    there first; the image adds it, this only covers a machine without it.
+step "Flatpak apps (system-wide, polkit asks for authentication)"
+if ! command -v flatpak >/dev/null; then
+  echo "flatpak is not installed; skipping the Flatpak apps" >&2
+else
+  if ! flatpak remotes --system --columns=name | grep -qx flathub; then
+    flatpak remote-add --system --if-not-exists flathub \
+      https://dl.flathub.org/repo/flathub.flatpakrepo
+  fi
+  bundle_part "flatpak" '^[[:space:]]*flatpak[[:space:]]'
+fi
+
+# 3. VS Code extensions. brew bundle calls `code`; on this machine that is the
+#    ~/.dotfiles/bin/code wrapper (linked to ~/.local/bin/code) that runs the
+#    Flatpak VS Code. Without it there is no `code` to install with.
+step "VS Code extensions"
+if command -v code >/dev/null; then
+  bundle_part "vscode" '^[[:space:]]*vscode[[:space:]]'
+else
+  echo "no 'code' command (link ~/.dotfiles/bin/code to ~/.local/bin/code); skipping" >&2
+fi
+
+# Final check over the whole Brewfile: lists anything that is still missing.
+step "Check"
+brew bundle check --verbose --file="$BREWFILE" || true
