@@ -16,6 +16,7 @@ Files linked by hand (not by `install.sh`, which also runs in devcontainers):
 | `ghostty/config.ghostty` | `~/.config/ghostty/` |
 | `vscode/settings.json` | `~/.var/app/com.visualstudio.code/config/Code/User/` (Flatpak VS Code) |
 | `bin/code`, `bin/podman-flatpak-host` | `~/.local/bin/` |
+| `bin/gsettings` (→ `/usr/bin/gsettings`) | `~/.local/bin/` (Homebrew's glib `gsettings` has no dconf backend and silently writes to memory) |
 | `Brewfile` | `~/Brewfile` (`brew bundle`) |
 
 ```console
