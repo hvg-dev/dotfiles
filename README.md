@@ -2,6 +2,27 @@
 
 [TOC]
 
+## Linux laptop (Ubuntu 26.04 workstation)
+
+Files linked by hand (not by `install.sh`, which also runs in devcontainers):
+
+| Dotfiles | Linked from |
+|---|---|
+| `gpg-agent.conf`, `scdaemon.conf`, `gpg.conf` | `~/.gnupg/` |
+| `systemd/user/gpg-agent.service.d/brew.conf` | `~/.config/systemd/user/gpg-agent.service.d/` (Homebrew gpg-agent, socket activated) |
+| `systemd/user/dirmngr.service.d/brew.conf` | `~/.config/systemd/user/dirmngr.service.d/` |
+| `environment.d/50-podman-docker.conf` | `~/.config/environment.d/` (`DOCKER_HOST` = rootless podman) |
+| `profile.d/*.sh` | `~/.profile.d/` (loaded by login zsh via `/etc/zsh/zprofile`) |
+| `ghostty/config.ghostty` | `~/.config/ghostty/` |
+| `vscode/settings.json` | `~/.var/app/com.visualstudio.code/config/Code/User/` (Flatpak VS Code) |
+| `bin/code`, `bin/podman-flatpak-host` | `~/.local/bin/` |
+| `Brewfile` | `~/Brewfile` (`brew bundle`) |
+
+```console
+ln -s ~/.dotfiles/ghostty/config.ghostty ~/.config/ghostty/config.ghostty   # and so on
+systemctl --user daemon-reload
+```
+
 ## Using in vscode devcontainers
 
 ```console

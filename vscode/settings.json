@@ -1,0 +1,19 @@
+{
+    "workbench.colorTheme": "GitHub Dark Colorblind (Beta)",
+    "terminal.integrated.profiles.linux": {
+    "host zsh": { "path": "/usr/bin/flatpak-spawn", "args": ["--host", "--env=TERM=xterm-256color", "zsh", "-l"] }
+    },
+    "terminal.integrated.defaultProfile.linux": "host zsh",
+    "terminal.integrated.rightClickBehavior": "copyPaste",
+    "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font Mono'",
+    "terminal.integrated.fontLigatures.enabled": true,
+    "editor.fontFamily": "'JetBrainsMono Nerd Font Mono', monospace",
+    "editor.fontLigatures": true,
+    "debug.console.fontFamily": "'JetBrainsMono Nerd Font Mono'",
+    "scm.inputFontFamily": "'JetBrainsMono Nerd Font Mono'",
+    "notebook.output.fontFamily": "'JetBrainsMono Nerd Font Mono'",
+    "chat.editor.fontFamily": "'JetBrainsMono Nerd Font Mono'",
+    "markdown.preview.fontFamily": "'JetBrainsMono Nerd Font Mono', sans-serif",
+    "dev.containers.dockerPath": "/home/felegy/.local/bin/podman-flatpak-host",
+    "remote.autoForwardPortsSource": "hybrid"
+}

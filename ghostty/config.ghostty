@@ -1,0 +1,8 @@
+theme = Dark+
+font-family = "JetBrainsMono Nerd Font Mono"
+font-size = 16
+command = /usr/bin/zsh -l
+right-click-action = copy-or-paste
+keybind = f11=toggle_fullscreen
+window-width = 120
+window-height = 32
