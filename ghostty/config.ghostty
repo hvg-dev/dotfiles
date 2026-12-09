@@ -7,7 +7,15 @@ keybind = f11=toggle_fullscreen
 window-width = 120
 window-height = 32
 
-# Titlebar: hidden while maximized; ctrl+shift+h (un)maximizes, so it brings the titlebar back
-# (toggle_window_decorations does nothing here). GNOME: Super+Down also unmaximizes.
-gtk-titlebar-hide-when-maximized = true
-keybind = ctrl+shift+h=toggle_maximize
+# Titlebar: ctrl+shift+h hides/shows it (window decorations). Without a titlebar:
+# Super+drag moves, Alt+F8 resizes, Super+Up/Down (un)maximizes.
+keybind = ctrl+shift+h=toggle_window_decorations
+
+# Slightly transparent background; rounded corners when not maximized (style.css next to this file)
+background-opacity = 0.92
+gtk-custom-css = style.css
+
+# Margin around the text: about half a character (font-size 16)
+window-padding-x = 8
+window-padding-y = 8
+window-padding-balance = true

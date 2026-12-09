@@ -1,0 +1,5 @@
+/* Ghostty GTK: round the window corners when it is not maximized, tiled or fullscreen,
+   with or without the titlebar (ctrl+shift+h). Loaded via gtk-custom-css in config.ghostty. */
+window:not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right):not(.fullscreen) {
+  border-radius: 12px;
+}

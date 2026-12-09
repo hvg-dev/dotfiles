@@ -13,7 +13,7 @@ Files linked by hand (not by `install.sh`, which also runs in devcontainers):
 | `systemd/user/dirmngr.service.d/brew.conf` | `~/.config/systemd/user/dirmngr.service.d/` |
 | `environment.d/50-podman-docker.conf` | `~/.config/environment.d/` (`DOCKER_HOST` = rootless podman) |
 | `profile.d/*.sh` | `~/.profile.d/` (loaded by login zsh via `/etc/zsh/zprofile`) |
-| `ghostty/config.ghostty` | `~/.config/ghostty/` |
+| `ghostty/config.ghostty`, `ghostty/style.css` | `~/.config/ghostty/` (style.css: rounded corners, loaded with `gtk-custom-css`) |
 | `vscode/settings.json` | `~/.var/app/com.visualstudio.code/config/Code/User/` (Flatpak VS Code) |
 | `bin/code`, `bin/podman-flatpak-host` | `~/.local/bin/` |
 | `bin/gsettings` (→ `/usr/bin/gsettings`) | `~/.local/bin/` (Homebrew's glib `gsettings` has no dconf backend and silently writes to memory) |
