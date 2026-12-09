@@ -7,6 +7,6 @@ keybind = f11=toggle_fullscreen
 window-width = 120
 window-height = 32
 
-# Titlebar: hidden while maximized; ctrl+shift+alt+d toggles it on any window
+# Titlebar: hidden while maximized; ctrl+shift+h toggles it on any window
 gtk-titlebar-hide-when-maximized = true
-keybind = ctrl+shift+alt+d=toggle_window_decorations
+keybind = ctrl+shift+h=toggle_window_decorations
