@@ -6,3 +6,7 @@ right-click-action = copy-or-paste
 keybind = f11=toggle_fullscreen
 window-width = 120
 window-height = 32
+
+# Titlebar: hidden while maximized; ctrl+shift+alt+d toggles it on any window
+gtk-titlebar-hide-when-maximized = true
+keybind = ctrl+shift+alt+d=toggle_window_decorations
