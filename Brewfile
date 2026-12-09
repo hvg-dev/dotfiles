@@ -1,3 +1,5 @@
+# Clone of cat(1) with syntax highlighting and Git integration
+brew "bat"
 # Cloudflare Tunnel client (formerly Argo Tunnel)
 brew "cloudflared"
 # Reference implementation for the Development Containers specification
@@ -18,6 +20,8 @@ brew "k3d"
 brew "k9s"
 # Kubernetes command-line interface
 brew "kubernetes-cli"
+# Terminal multiplexer
+brew "tmux"
 # Vi 'workalike' with many additional features
 brew "vim"
 # Terminal-based AI coding assistant
@@ -44,8 +48,8 @@ flatpak "com.visualstudio.code"
 flatpak "io.github.ungoogled_software.ungoogled_chromium"
 flatpak "io.kinvolk.Headlamp"
 flatpak "io.podman_desktop.PodmanDesktop"
+flatpak "io.typora.Typora"
 flatpak "org.gnome.Showtime"
 flatpak "org.keepassxc.KeePassXC"
 flatpak "org.mozilla.firefox"
 flatpak "org.remmina.Remmina"
-flatpak "io.typora.Typora"

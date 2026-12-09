@@ -8,7 +8,7 @@ window-width = 120
 window-height = 32
 
 # Titlebar: ctrl+shift+h hides/shows it (window decorations). Without a titlebar:
-# Super+drag moves, Alt+F8 resizes, Super+Up/Down (un)maximizes.
+# Super+drag moves, Alt+F8 resizes, Alt+F10 (un)maximizes.
 keybind = ctrl+shift+h=toggle_window_decorations
 
 # Slightly transparent background; rounded corners when not maximized (style.css next to this file)
