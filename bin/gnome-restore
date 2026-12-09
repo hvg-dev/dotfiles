@@ -21,6 +21,20 @@ step() { printf '\n==> %s\n' "$*"; }
 command -v gnome-extensions >/dev/null || { echo "gnome-extensions not found (is this GNOME?)" >&2; exit 1; }
 SHELL_VERSION="$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)"
 
+# --- 0. system extensions (apt) ----------------------------------------------------------
+# Tiling Assistant, Ubuntu Dock, AppIndicators, Web Search Provider and Desktop Icons come from
+# the Ubuntu package gnome-shell-ubuntu-extensions, not from extensions.gnome.org. Their settings
+# are in gnome/dconf.ini; without the package those settings do nothing. Installing needs sudo,
+# so this only checks and says what to run.
+step "System extensions (apt: gnome-shell-ubuntu-extensions)"
+if dpkg-query -W -f='${Status}' gnome-shell-ubuntu-extensions 2>/dev/null | grep -q 'install ok installed'; then
+  echo "ok       gnome-shell-ubuntu-extensions"
+else
+  echo "MISSING  gnome-shell-ubuntu-extensions (Tiling Assistant, Ubuntu Dock, AppIndicators): run" >&2
+  echo "           sudo apt install gnome-shell-ubuntu-extensions" >&2
+  echo "         then run this script again (or just log out and in)." >&2
+fi
+
 # --- 1. extensions -------------------------------------------------------------------
 step "GNOME Shell extensions (GNOME $SHELL_VERSION)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT

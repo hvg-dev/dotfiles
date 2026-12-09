@@ -8,6 +8,8 @@ brew "devcontainer"
 brew "docker"
 # .NET Core
 brew "dotnet@10", link: true
+# Lightweight file watcher
+brew "funzzy"
 # GNU compiler collection
 brew "gcc"
 # GNU Privacy Guard (OpenPGP)
@@ -20,6 +22,8 @@ brew "k3d"
 brew "k9s"
 # Kubernetes command-line interface
 brew "kubernetes-cli"
+# Package manager for kubectl plugins
+brew "krew"
 # Terminal multiplexer
 brew "tmux"
 # Vi 'workalike' with many additional features
@@ -53,3 +57,5 @@ flatpak "org.gnome.Showtime"
 flatpak "org.keepassxc.KeePassXC"
 flatpak "org.mozilla.firefox"
 flatpak "org.remmina.Remmina"
+krew "ctx"
+krew "neat"
