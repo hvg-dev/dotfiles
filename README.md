@@ -19,7 +19,7 @@ Files linked by hand (not by `install.sh`, which also runs in devcontainers):
 | `bin/gsettings` (→ `/usr/bin/gsettings`) | `~/.local/bin/` (Homebrew's glib `gsettings` has no dconf backend and silently writes to memory) |
 | `bin/brewfile-restore` | not linked; run `~/.dotfiles/bin/brewfile-restore` to reinstall everything in the `Brewfile` (formulae, casks, system Flatpaks, then VS Code extensions) |
 | `Brewfile` | `~/Brewfile` (`brew bundle`) |
-| `flatpak/overrides/com.spotify.Client` | `~/.local/share/flatpak/overrides/` (Spotify on X11: `--nosocket=wayland --socket=x11`; on Wayland its frame and header bar are blue, not the GNOME theme). A later `flatpak override` on Spotify replaces the link with a plain file |
+| `flatpak/overrides/*` | `~/.local/share/flatpak/overrides/` (user Flatpak overrides, read by `flatpak` outside the sandbox, so links work). `com.visualstudio.code`: `/tmp` (Dev Containers) and `xdg-run/gnupg` plus `SSH_AUTH_SOCK` (gpg-agent SSH); `com.spotify.Client`: X11 only (on Wayland its frame and header bar are blue, not the GNOME theme); `com.github.IsmaelMartinez.teams_for_linux`: tray icon (`StatusNotifierWatcher`). A later `flatpak override --user` on one of them replaces its link with a plain file: copy it back here |
 | `spotify/spotify-flags.conf` (`--ozone-platform=x11`) | **copied**, not linked, to `~/.var/app/com.spotify.Client/config/`: the Spotify sandbox cannot follow a link into `~/.dotfiles` |
 
 ```console
