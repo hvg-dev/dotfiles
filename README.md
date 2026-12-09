@@ -14,6 +14,7 @@ Files linked by hand (not by `install.sh`, which also runs in devcontainers):
 | `environment.d/50-podman-docker.conf` | `~/.config/environment.d/` (`DOCKER_HOST` = rootless podman) |
 | `profile.d/*.sh` | `~/.profile.d/` (loaded by login zsh via `/etc/zsh/zprofile`) |
 | `ghostty/config.ghostty`, `ghostty/style.css` | `~/.config/ghostty/` (style.css: rounded corners, loaded with `gtk-custom-css`) |
+| `gnome/dconf.ini`, `gnome/extensions.txt` | not linked: `bin/gnome-save` writes them from the running GNOME (an allow-list of settings: keybindings, Tiling Assistant, Night Light, dock, extension settings, enabled extensions; plus the user extensions with their versions), `bin/gnome-restore` installs the missing extensions from extensions.gnome.org and loads the settings (then log out and in) |
 | `vscode/settings.json` | `~/.var/app/com.visualstudio.code/config/Code/User/` (Flatpak VS Code) |
 | `bin/code`, `bin/podman-flatpak-host` | `~/.local/bin/` |
 | `bin/gsettings` (→ `/usr/bin/gsettings`) | `~/.local/bin/` (Homebrew's glib `gsettings` has no dconf backend and silently writes to memory) |

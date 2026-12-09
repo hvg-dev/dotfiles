@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Apply the GNOME setup saved by bin/gnome-save on this machine:
+#   1. install the user extensions in gnome/extensions.txt that are missing, from
+#      extensions.gnome.org (the version for this GNOME Shell);
+#   2. load gnome/dconf.ini (settings, keybindings, extension settings, the list of
+#      enabled extensions).
+# Run it in the GNOME session as your own user. Safe to rerun. It only writes the
+# saved keys; other settings stay as they are.
+#
+# GNOME Shell on Wayland loads newly installed extensions only at the next login:
+# log out and in once at the end.
+set -euo pipefail
+
+DOTFILES="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+EXT_LIST="$DOTFILES/gnome/extensions.txt"
+DCONF_INI="$DOTFILES/gnome/dconf.ini"
+EGO=https://extensions.gnome.org
+
+step() { printf '\n==> %s\n' "$*"; }
+
+command -v gnome-extensions >/dev/null || { echo "gnome-extensions not found (is this GNOME?)" >&2; exit 1; }
+SHELL_VERSION="$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)"
+
+# --- 1. extensions -------------------------------------------------------------------
+step "GNOME Shell extensions (GNOME $SHELL_VERSION)"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+installed="$(gnome-extensions list)"
+while read -r uuid version; do
+  case "$uuid" in ''|'#'*) continue ;; esac
+  if grep -qxF "$uuid" <<<"$installed"; then
+    echo "ok       $uuid"
+    continue
+  fi
+  # extension-info returns the newest version that supports this shell version
+  info="$(curl -fsS --get "$EGO/extension-info/" --data-urlencode "uuid=$uuid" \
+            --data-urlencode "shell_version=$SHELL_VERSION")" || {
+    echo "MISSING  $uuid: not on extensions.gnome.org for GNOME $SHELL_VERSION" >&2; continue; }
+  read -r url got < <(python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["download_url"], d["version"])' <<<"$info")
+  curl -fsSL -o "$tmp/ext.zip" "$EGO$url"
+  gnome-extensions install --force "$tmp/ext.zip"
+  note=""; [ -z "$version" ] || [ "$version" = "$got" ] || note=" (saved version: $version)"
+  echo "install  $uuid version $got$note"
+done < "$EXT_LIST"
+
+# --- 2. settings -----------------------------------------------------------------------
+# Extension schemas are compiled per extension; dconf load writes the keys either way.
+step "dconf settings"
+grep -v '^#' "$DCONF_INI" | dconf load /
+echo "loaded $(grep -c '^\[' "$DCONF_INI") sections from $DCONF_INI"
+
+step "Done"
+echo "Log out and in once: GNOME Shell loads the newly installed extensions at login."

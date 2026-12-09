@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Save the GNOME setup into the dotfiles: the chosen dconf settings and the list of
+user-installed GNOME Shell extensions. Run it again after changing GNOME settings,
+then review and commit the diff. bin/gnome-restore applies both on a new machine.
+
+  gnome/dconf.ini        settings, loadable with: dconf load / < gnome/dconf.ini
+  gnome/extensions.txt   user extensions (extensions.gnome.org UUID and version)
+
+Only an allow-list of dconf paths is saved: the rest of `dconf dump /` is window
+state, history, per-app notification lists, network (EAP) data and the like.
+"""
+import configparser
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+DOTFILES = pathlib.Path(__file__).resolve().parent.parent
+OUT_DIR = DOTFILES / "gnome"
+
+# dconf sections to keep: exact paths, or a prefix ending in "/" (all subsections).
+KEEP_SECTIONS = [
+    "org/gnome/desktop/input-sources",
+    "org/gnome/desktop/interface",
+    "org/gnome/desktop/notifications",
+    "org/gnome/desktop/peripherals/",
+    "org/gnome/desktop/wm/keybindings",
+    "org/gnome/desktop/wm/preferences",
+    "org/gnome/desktop/break-reminders/",
+    "org/gnome/desktop/screen-time-limits",
+    "org/gnome/desktop/search-providers",
+    "org/gnome/nautilus/preferences",
+    "org/gnome/settings-daemon/plugins/color",
+    "org/gnome/settings-daemon/plugins/media-keys",
+    "org/gnome/settings-daemon/plugins/media-keys/",
+    "org/gnome/shell",
+    "org/gnome/shell/keybindings",
+    "org/gnome/shell/extensions/",
+]
+# Not saved on purpose:
+# - org/gnome/mutter, org/gnome/mutter/keybindings: Tiling Assistant sets edge-tiling and
+#   toggle-tiled-left/right itself while it runs and restores them when disabled; loading
+#   them here would make it "restore" the wrong values.
+# - background/screensaver (the image default), app-folders, window state, history.
+
+# Keys to drop inside kept sections: state, not settings.
+DROP_KEYS = {
+    "org/gnome/desktop/notifications": {"application-children"},
+    "org/gnome/shell": {"app-picker-layout", "welcome-dialog-last-shown-version",
+                        "last-selected-power-profile", "command-history"},
+    "org/gnome/shell/extensions/tiling-assistant": {"overridden-settings", "last-version-installed"},
+    "org/gnome/shell/extensions/monitor": {"queued-pref-category"},
+    "org/gnome/shell/extensions/astra-monitor": {"queued-pref-category"},
+}
+
+USER_EXT_DIR = pathlib.Path.home() / ".local/share/gnome-shell/extensions"
+SYSTEM_EXT_DIR = pathlib.Path("/usr/share/gnome-shell/extensions")
+
+
+def keep(section):
+    return any(section == k or (k.endswith("/") and section.startswith(k)) for k in KEEP_SECTIONS)
+
+
+def installed_extensions():
+    found = set()
+    for base in (USER_EXT_DIR, SYSTEM_EXT_DIR):
+        if base.is_dir():
+            found |= {p.name for p in base.iterdir() if (p / "metadata.json").is_file()}
+    return found
+
+
+def strv(items):
+    return "[" + ", ".join("'" + i + "'" for i in items) + "]"
+
+
+def parse_strv(value):
+    value = value.strip()
+    if value.startswith("@as "):
+        value = value[4:]
+    inner = value.strip("[]").strip()
+    return [x.strip().strip("'") for x in inner.split(",") if x.strip()] if inner else []
+
+
+def main():
+    dump = subprocess.run(["dconf", "dump", "/"], check=True, capture_output=True, text=True).stdout
+    cfg = configparser.RawConfigParser(delimiters=("=",), interpolation=None, strict=False)
+    cfg.optionxform = str
+    cfg.read_string(dump)
+
+    have = installed_extensions()
+    out = configparser.RawConfigParser(delimiters=("=",), interpolation=None)
+    out.optionxform = str
+    for section in sorted(cfg.sections()):
+        if not keep(section):
+            continue
+        items = {k: v for k, v in cfg.items(section) if k not in DROP_KEYS.get(section, set())}
+        if section == "org/gnome/shell":
+            for key in ("enabled-extensions", "disabled-extensions"):
+                if key in items:  # drop UUIDs of extensions that are not installed here
+                    items[key] = strv([u for u in parse_strv(items[key]) if u in have])
+        if items:
+            out.add_section(section)
+            for k, v in items.items():
+                out.set(section, k, v)
+
+    OUT_DIR.mkdir(exist_ok=True)
+    with open(OUT_DIR / "dconf.ini", "w") as f:
+        f.write("# GNOME settings saved by bin/gnome-save; apply with bin/gnome-restore\n"
+                "# (or: dconf load / < gnome/dconf.ini). Do not edit by hand: change GNOME, run gnome-save.\n\n")
+        out.write(f, space_around_delimiters=False)
+
+    lines = []
+    if USER_EXT_DIR.is_dir():
+        for p in sorted(USER_EXT_DIR.iterdir()):
+            meta = p / "metadata.json"
+            if meta.is_file():
+                m = json.loads(meta.read_text())
+                lines.append(f"{m['uuid']} {m.get('version', '')}".rstrip())
+    with open(OUT_DIR / "extensions.txt", "w") as f:
+        f.write("# User GNOME Shell extensions (extensions.gnome.org UUID and the version saved here).\n"
+                "# Saved by bin/gnome-save; bin/gnome-restore installs the missing ones.\n"
+                "# Extensions from apt (tiling-assistant, ubuntu-dock, ...) come with the system.\n")
+        f.write("\n".join(lines) + "\n")
+
+    print(f"saved {len(out.sections())} dconf sections -> {OUT_DIR / 'dconf.ini'}")
+    print(f"saved {len(lines)} user extensions -> {OUT_DIR / 'extensions.txt'}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
