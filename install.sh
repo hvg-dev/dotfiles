@@ -29,3 +29,10 @@ antigen init ~/.antigenrc
 
 eval "$(starship init zsh)"
 EOF
+
+# Sandboxed GnuPG (e.g. the VS Code Flatpak) falls back to ~/.gnupg as its
+# socket dir and would autostart its own cardless gpg-agent. This Assuan
+# redirect sends it to the host (systemd) agent instead.
+mkdir -p "$HOME/.gnupg" && chmod 700 "$HOME/.gnupg"
+printf '%%Assuan%%\nsocket=/run/user/%s/gnupg/S.gpg-agent\n' "$(id -u)" > "$HOME/.gnupg/S.gpg-agent"
+chmod 600 "$HOME/.gnupg/S.gpg-agent"

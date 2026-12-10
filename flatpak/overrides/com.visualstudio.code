@@ -1,5 +1,7 @@
+# Only the agent sockets, not the whole gnupg dir: a sandboxed gpg-agent
+# must never be able to replace the host (systemd) agent sockets.
 [Context]
-filesystems=xdg-run/gnupg;/tmp;
+filesystems=!xdg-run/gnupg;xdg-run/gnupg/S.gpg-agent.ssh;xdg-run/gnupg/S.gpg-agent;/tmp;
 
 [Environment]
 SSH_AUTH_SOCK=/run/user/1000/gnupg/S.gpg-agent.ssh
