@@ -17,5 +17,10 @@
     "dev.containers.dockerPath": "/home/felegy/.local/bin/podman-flatpak-host",
     "remote.autoForwardPortsSource": "hybrid",
     // Flatpak (flatpak-update.timer) updates VS Code; its own update check is off
-    "update.mode": "none"
+    "update.mode": "none",
+    "terminal.integrated.stickyScroll.enabled": false,
+    "editor.stickyScroll.enabled": false,
+    // Spell check: Code Spell Checker + Hungarian dictionary extension
+    "cSpell.language": "en,hu",
+    "cSpell.enableFiletypes": ["markdown", "plaintext", "git-commit", "scminput"]
 }

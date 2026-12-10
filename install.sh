@@ -36,3 +36,10 @@ EOF
 mkdir -p "$HOME/.gnupg" && chmod 700 "$HOME/.gnupg"
 printf '%%Assuan%%\nsocket=/run/user/%s/gnupg/S.gpg-agent\n' "$(id -u)" > "$HOME/.gnupg/S.gpg-agent"
 chmod 600 "$HOME/.gnupg/S.gpg-agent"
+
+# VS Code (Flatpak) extensions, if VS Code is installed
+if flatpak info com.visualstudio.code >/dev/null 2>&1; then
+    while read -r ext; do
+        [ -n "$ext" ] && flatpak run --command=code com.visualstudio.code --install-extension "$ext"
+    done < "$DOTFILES_DIR/vscode/extensions.txt"
+fi
